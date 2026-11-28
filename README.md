@@ -1,4 +1,4 @@
-# WP REST Importer
+# RestPull – REST API Content Importer
 by Faisal Yaqoob — https://www.fysalyaqoob.com/
 
 Import posts, pages, and custom post types from any public WordPress site via the WP REST API.

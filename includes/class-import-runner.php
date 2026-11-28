@@ -348,7 +348,7 @@ class WPRestI_Import_Runner {
 
 		$subject = sprintf(
 			/* translators: %s: site name */
-			__( '[%s] WP REST Importer finished', 'wp-rest-importer' ),
+			__( '[%s] RestPull Importer finished', 'wp-rest-importer' ),
 			wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES )
 		);
 

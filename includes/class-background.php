@@ -39,7 +39,7 @@ class WPRestI_Background {
 	public static function register_interval( array $schedules ): array {
 		$schedules['wpresti_import_interval'] = [
 			'interval' => 30,
-			'display'  => __( 'Every 30 seconds (WP REST Importer)', 'wp-rest-importer' ),
+			'display'  => __( 'Every 30 seconds (RestPull Importer)', 'wp-rest-importer' ),
 		];
 		return $schedules;
 	}

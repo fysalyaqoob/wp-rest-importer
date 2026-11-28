@@ -21,7 +21,7 @@ jobs:
 
       - name: Create plugin zip
         run: |
-          mkdir -p /tmp/wp-rest-importer
+          mkdir -p /tmp/restpull-rest-api-content-importer
           rsync -av --exclude='.git' \
             --exclude='.github' \
             --exclude='.gitignore' \
@@ -33,26 +33,26 @@ jobs:
             --exclude='vendor' \
             --exclude='.env' \
             --exclude='CONTRIBUTING.md' \
-            ./ /tmp/wp-rest-importer/wp-rest-importer/
-          cd /tmp/wp-rest-importer
-          zip -r wp-rest-importer.zip wp-rest-importer/
-          mv wp-rest-importer.zip $GITHUB_WORKSPACE/
+            ./ /tmp/restpull-rest-api-content-importer/restpull-rest-api-content-importer/
+          cd /tmp/restpull-rest-api-content-importer
+          zip -r restpull-rest-api-content-importer.zip restpull-rest-api-content-importer/
+          mv restpull-rest-api-content-importer.zip $GITHUB_WORKSPACE/
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: WP REST Importer v${{ steps.version.outputs.version }}
+          name: RestPull – REST API Content Importer v${{ steps.version.outputs.version }}
           body: |
-            ## WP REST Importer v${{ steps.version.outputs.version }}
+            ## RestPull – REST API Content Importer v${{ steps.version.outputs.version }}
 
             Import posts, pages, media, categories, tags and authors
             from any public WordPress site via REST API.
 
             ### Installation
-            1. Download `wp-rest-importer.zip` below
+            1. Download `restpull-rest-api-content-importer.zip` below
             2. Upload via Plugins > Add New > Upload Plugin
-            3. Activate and go to Tools > WP REST Importer
+            3. Activate and go to Tools > RestPull Importer
 
             ### Links
             - [Documentation](https://github.com/fysalyaqoob/wp-rest-importer#readme)
@@ -60,5 +60,5 @@ jobs:
             - [Author](https://www.fysalyaqoob.com/)
 
             **Full Changelog:** https://github.com/fysalyaqoob/wp-rest-importer/commits/main
-          files: wp-rest-importer.zip
+          files: restpull-rest-api-content-importer.zip
           make_latest: true

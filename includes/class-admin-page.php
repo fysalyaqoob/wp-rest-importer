@@ -12,8 +12,8 @@ class WPRestI_Admin_Page {
 
 	public function register_menu(): void {
 		add_management_page(
-			__( 'WP REST Importer', 'wp-rest-importer' ),
-			__( 'WP REST Importer', 'wp-rest-importer' ),
+			__( 'RestPull Importer', 'wp-rest-importer' ),
+			__( 'RestPull Importer', 'wp-rest-importer' ),
 			WPRestI_Settings::capability(),
 			'wp-rest-importer',
 			[ $this, 'render_page' ]
@@ -75,7 +75,7 @@ class WPRestI_Admin_Page {
 		?>
 		<div class="wrap" id="wpresti-wrap">
 
-			<h1 class="screen-reader-text"><?php esc_html_e( 'WP REST Importer', 'wp-rest-importer' ); ?></h1>
+			<h1 class="screen-reader-text"><?php esc_html_e( 'RestPull – REST API Content Importer', 'wp-rest-importer' ); ?></h1>
 
 			<header class="pp-hero">
 				<div class="pp-hero-main">
@@ -83,7 +83,7 @@ class WPRestI_Admin_Page {
 						<span class="dashicons dashicons-migrate"></span>
 					</div>
 					<div class="pp-hero-text">
-						<h2 class="pp-hero-title"><?php esc_html_e( 'WP REST Importer', 'wp-rest-importer' ); ?></h2>
+						<h2 class="pp-hero-title"><?php esc_html_e( 'RestPull – REST API Content Importer', 'wp-rest-importer' ); ?></h2>
 						<p class="pp-hero-subtitle"><?php esc_html_e( 'Pull posts and pages from any WordPress site via the REST API.', 'wp-rest-importer' ); ?></p>
 					</div>
 					<span class="pp-version-badge">v<?php echo esc_html( WPRESTI_VERSION ); ?></span>
@@ -645,7 +645,7 @@ class WPRestI_Admin_Page {
 				<div id="wpresti-footer-inner">
 					<span class="wpresti-footer-brand">
 						<span class="dashicons dashicons-admin-plugins"></span>
-						<?php esc_html_e( 'WP REST Importer by', 'wp-rest-importer' ); ?> <strong>Faisal Yaqoob</strong>
+						<?php esc_html_e( 'RestPull – REST API Content Importer by', 'wp-rest-importer' ); ?> <strong>Faisal Yaqoob</strong>
 					</span>
 					<span class="wpresti-footer-cta">
 						<?php esc_html_e( 'Need help or custom WordPress development?', 'wp-rest-importer' ); ?>

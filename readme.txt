@@ -1,10 +1,10 @@
-=== WP REST Importer ===
+=== RestPull – REST API Content Importer ===
 Contributors: fysalyaqoob
 Tags: rest api, importer, migration, gutenberg, content
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Import posts, pages, custom post types, media, taxonomies, SEO meta, and authors
 
 == Description ==
 
-WP REST Importer copies posts, pages, and custom post types from any reachable WordPress site using the built-in WordPress REST API.
+RestPull – REST API Content Importer copies posts, pages, and custom post types from any reachable WordPress site using the built-in WordPress REST API.
 
 Built by [Faisal Yaqoob](https://www.fysalyaqoob.com/), it is designed for clean site migrations, staging-to-production content syncs, and selective single-page imports without XML export limits.
 
@@ -54,6 +54,9 @@ Yes. Uninstalling the plugin via the WordPress Plugins screen runs `uninstall.ph
 Yes. Enter the custom post type's REST base (for example, `portfolio`) under Filters, and optionally map it to a local post type under "Save on this site as".
 
 == Changelog ==
+
+= 1.1.2 =
+* Renamed plugin display name to "RestPull – REST API Content Importer" for WordPress.org trademark and naming guideline compliance.
 
 = 1.1.1 =
 * Fixed PHP 7.4 compatibility in slug normalization (`strpos` instead of PHP 8-only `str_contains`).
