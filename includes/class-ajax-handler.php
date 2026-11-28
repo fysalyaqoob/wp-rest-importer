@@ -37,6 +37,7 @@ class WPRestI_Ajax_Handler {
 	public function handle_start(): void {
 		$this->verify_request();
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_request().
 		$result = $this->runner->start_import( wp_unslash( $_POST ) );
 
 		if ( is_wp_error( $result ) ) {
@@ -61,6 +62,7 @@ class WPRestI_Ajax_Handler {
 	public function handle_test_connection(): void {
 		$this->verify_request();
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_request().
 		$result = $this->runner->test_connection( wp_unslash( $_POST ) );
 
 		if ( is_wp_error( $result ) ) {
@@ -134,6 +136,7 @@ class WPRestI_Ajax_Handler {
 		$this->verify_request();
 
 		$progress = get_option( 'wpresti_progress', [] );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_request().
 		$offset   = max( 0, absint( $_POST['offset'] ?? 0 ) );
 		$session  = $progress['session_id'] ?? '';
 		$store    = new WPRestI_Queue_Store();
@@ -178,6 +181,7 @@ class WPRestI_Ajax_Handler {
 	public function handle_save_settings(): void {
 		$this->verify_request();
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_request().
 		$settings = WPRestI_Settings::sanitize( wp_unslash( $_POST ) );
 		update_option( WPRestI_Settings::OPTION_KEY, $settings, false );
 
@@ -209,6 +213,7 @@ class WPRestI_Ajax_Handler {
 					'posts_per_page' => 500,
 					'paged'          => $paged,
 					'fields'         => 'ids',
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Admin-only author reassignment scan.
 					'meta_query'     => [
 						[
 							'key'     => '_original_author_login',
@@ -281,6 +286,7 @@ class WPRestI_Ajax_Handler {
 				'posts_per_page' => 500,
 				'paged'          => 1,
 				'fields'         => 'ids',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Admin-only author reassignment batch.
 				'meta_query'     => [
 					[
 						'key'     => '_original_author_login',
@@ -290,6 +296,7 @@ class WPRestI_Ajax_Handler {
 			];
 
 			if ( ! empty( $skipped_ids ) ) {
+				// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Excludes unmatched IDs across admin-only reassignment batches.
 				$query_args['post__not_in'] = $skipped_ids;
 			}
 
@@ -357,10 +364,12 @@ class WPRestI_Ajax_Handler {
 	 * @return array<string,mixed>|null
 	 */
 	private function post_params_for_step(): ?array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_request().
 		$site_url = isset( $_POST['site_url'] ) ? esc_url_raw( wp_unslash( $_POST['site_url'] ) ) : '';
 		if ( '' === $site_url ) {
 			return null;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in verify_request().
 		return wp_unslash( $_POST );
 	}
 }

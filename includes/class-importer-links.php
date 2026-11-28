@@ -87,6 +87,7 @@ class WPRestI_Importer_Links {
 		global $wpdb;
 
 		$source_url = untrailingslashit( $source ) . $path;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Lookup imported post by source URL during link rewrite.
 		$post_id    = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wpresti_source_url' AND meta_value = %s LIMIT 1",
@@ -111,6 +112,7 @@ class WPRestI_Importer_Links {
 				'post_status'    => 'publish',
 				'posts_per_page' => 1,
 				'fields'         => 'ids',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Admin-only import link resolution.
 				'meta_key'       => '_wpresti_source_id',
 			]
 		);

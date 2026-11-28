@@ -270,6 +270,7 @@ class WPRestI_Importer {
 					'post_status'    => 'any',
 					'posts_per_page' => 1,
 					'fields'         => 'ids',
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Match existing imported post by source ID.
 					'meta_key'       => self::META_SOURCE_ID,
 					'meta_value'     => $source_id,
 				]
@@ -319,6 +320,7 @@ class WPRestI_Importer {
 				'post_status'    => 'any',
 				'posts_per_page' => 1,
 				'fields'         => 'ids',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Resolve parent post by source ID.
 				'meta_key'       => self::META_SOURCE_ID,
 				'meta_value'     => $source_parent_id,
 			]

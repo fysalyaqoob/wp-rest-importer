@@ -112,6 +112,7 @@ class WPRestI_Importer_Terms {
 	private function find_term_by_source_id( int $source_id, string $taxonomy ): int {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Lookup imported term by source ID during import.
 		$term_id = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT tm.term_id FROM {$wpdb->termmeta} tm

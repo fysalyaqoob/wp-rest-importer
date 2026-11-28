@@ -210,6 +210,7 @@ class WPRestI_Importer_Media {
 		$existing = get_posts(
 			[
 				'post_type'      => 'attachment',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Deduplicate sideloaded media during import.
 				'meta_key'       => '_source_url',
 				'meta_value'     => $url,
 				'posts_per_page' => 1,

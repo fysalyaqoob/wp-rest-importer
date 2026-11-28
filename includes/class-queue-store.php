@@ -80,7 +80,9 @@ class WPRestI_Queue_Store {
 			return;
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin queue/log tables.
 		$wpdb->delete( $this->queue_table(), [ 'session_id' => $session_id ], [ '%s' ] );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin queue/log tables.
 		$wpdb->delete( $this->log_table(), [ 'session_id' => $session_id ], [ '%s' ] );
 	}
 
@@ -107,6 +109,7 @@ class WPRestI_Queue_Store {
 				continue;
 			}
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom plugin queue table insert.
 			$inserted = $wpdb->insert(
 				$table,
 				[
@@ -137,9 +140,13 @@ class WPRestI_Queue_Store {
 			return 0;
 		}
 
+		$table = $this->queue_table();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom plugin queue table name.
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$this->queue_table()} WHERE session_id = %s AND status IN ('pending','processing')",
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom plugin queue table name.
+				"SELECT COUNT(*) FROM {$table} WHERE session_id = %s AND status IN ('pending','processing')",
 				$session_id
 			)
 		);
@@ -158,8 +165,10 @@ class WPRestI_Queue_Store {
 		$cutoff = time() - max( 60, $max_age_seconds );
 		$table  = $this->queue_table();
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom plugin queue table name.
 		$wpdb->query(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom plugin queue table name.
 				"UPDATE {$table} SET status = %s, claimed_at = 0
 				WHERE session_id = %s AND status = %s AND claimed_at > 0 AND claimed_at < %d",
 				self::STATUS_PENDING,
@@ -183,8 +192,10 @@ class WPRestI_Queue_Store {
 		$this->reset_stale_processing( $session_id );
 
 		$table = $this->queue_table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom plugin queue table name.
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom plugin queue table name.
 				"SELECT id, post_type, payload FROM {$table}
 				WHERE session_id = %s AND status = %s
 				ORDER BY source_parent ASC, source_id ASC
@@ -212,6 +223,7 @@ class WPRestI_Queue_Store {
 				continue;
 			}
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin queue table update.
 			$wpdb->update(
 				$table,
 				[
@@ -240,6 +252,7 @@ class WPRestI_Queue_Store {
 			return;
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin queue table delete.
 		$wpdb->delete( $this->queue_table(), [ 'id' => $row_id ], [ '%d' ] );
 	}
 
@@ -253,7 +266,9 @@ class WPRestI_Queue_Store {
 		$table = $this->queue_table();
 		$max   = max( 1, (int) WPRestI_Settings::get( 'max_queue_attempts' ) );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom plugin queue table name.
 		$row = $wpdb->get_row(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom plugin queue table name.
 			$wpdb->prepare( "SELECT attempts FROM {$table} WHERE id = %d", $row_id ),
 			ARRAY_A
 		);
@@ -265,6 +280,7 @@ class WPRestI_Queue_Store {
 		$attempts = (int) ( $row['attempts'] ?? 0 ) + 1;
 
 		if ( $permanent_failure || $attempts >= $max ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin queue table update.
 			$wpdb->update(
 				$table,
 				[
@@ -279,6 +295,7 @@ class WPRestI_Queue_Store {
 			return;
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom plugin queue table update.
 		$wpdb->update(
 			$table,
 			[
@@ -302,6 +319,7 @@ class WPRestI_Queue_Store {
 			return;
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom plugin log table insert.
 		$wpdb->insert(
 			$this->log_table(),
 			[
@@ -326,8 +344,10 @@ class WPRestI_Queue_Store {
 
 		$table = $this->log_table();
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom plugin log table name.
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom plugin log table name.
 				"SELECT COUNT(*) FROM {$table} WHERE session_id = %s",
 				$session_id
 			)
@@ -348,8 +368,10 @@ class WPRestI_Queue_Store {
 
 		$table = $this->log_table();
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom plugin log table name.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom plugin log table name.
 				"SELECT title, item_type AS type, format, status, action, logged_at AS time
 				FROM {$table}
 				WHERE session_id = %s
@@ -377,8 +399,10 @@ class WPRestI_Queue_Store {
 
 		$table = $this->log_table();
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom plugin log table name.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom plugin log table name.
 				"SELECT title, item_type, format, status, action, logged_at
 				FROM {$table}
 				WHERE session_id = %s
