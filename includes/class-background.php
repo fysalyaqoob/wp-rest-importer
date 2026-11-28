@@ -10,10 +10,6 @@ class WPRestI_Background {
 
 	public static function init(): void {
 		add_action( self::CRON_HOOK, [ __CLASS__, 'run_scheduled_step' ] );
-
-		if ( function_exists( 'as_schedule_recurring_action' ) ) {
-			add_action( 'wpresti_schedule_background', [ __CLASS__, 'schedule_action_scheduler' ] );
-		}
 	}
 
 	public static function schedule(): void {

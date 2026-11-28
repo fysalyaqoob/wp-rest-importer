@@ -537,7 +537,7 @@ class WPRestI_Import_Runner {
 
 		$raw = trim( $raw, '/' );
 
-		if ( str_contains( $raw, '/' ) ) {
+		if ( false !== strpos( $raw, '/' ) ) {
 			$segments = array_values( array_filter( explode( '/', $raw ) ) );
 			if ( ! empty( $segments ) ) {
 				$raw = (string) end( $segments );

@@ -649,7 +649,7 @@ class WPRestI_Admin_Page {
 					</span>
 					<span class="wpresti-footer-cta">
 						<?php esc_html_e( 'Need help or custom WordPress development?', 'wp-rest-importer' ); ?>
-						<a href="https://fysalyaqoob.com" target="_blank" rel="noopener">
+						<a href="https://www.fysalyaqoob.com/" target="_blank" rel="noopener noreferrer">
 							<span class="dashicons dashicons-admin-site-alt3"></span>
 							fysalyaqoob.com
 						</a>

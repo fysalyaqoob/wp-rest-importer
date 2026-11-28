@@ -107,7 +107,7 @@ class WPRestI_Queue_Store {
 				continue;
 			}
 
-			$wpdb->insert(
+			$inserted = $wpdb->insert(
 				$table,
 				[
 					'session_id'    => $session_id,
@@ -122,7 +122,7 @@ class WPRestI_Queue_Store {
 				[ '%s', '%s', '%d', '%d', '%s', '%d', '%d', '%s' ]
 			);
 
-			if ( false !== $wpdb->insert_id ) {
+			if ( false !== $inserted ) {
 				$insert++;
 			}
 		}
@@ -389,12 +389,12 @@ class WPRestI_Queue_Store {
 			fputcsv(
 				$out,
 				[
-					$row['title'] ?? '',
-					$row['item_type'] ?? '',
-					$row['format'] ?? '',
-					$row['status'] ?? '',
-					$row['action'] ?? '',
-					$row['logged_at'] ?? '',
+					self::sanitize_csv_cell( (string) ( $row['title'] ?? '' ) ),
+					self::sanitize_csv_cell( (string) ( $row['item_type'] ?? '' ) ),
+					self::sanitize_csv_cell( (string) ( $row['format'] ?? '' ) ),
+					self::sanitize_csv_cell( (string) ( $row['status'] ?? '' ) ),
+					self::sanitize_csv_cell( (string) ( $row['action'] ?? '' ) ),
+					self::sanitize_csv_cell( (string) ( $row['logged_at'] ?? '' ) ),
 				]
 			);
 		}
@@ -404,5 +404,15 @@ class WPRestI_Queue_Store {
 		fclose( $out );
 
 		return $csv ?: '';
+	}
+
+	/**
+	 * Neutralize leading spreadsheet formula characters in exported CSV cells.
+	 */
+	private static function sanitize_csv_cell( string $value ): string {
+		if ( '' !== $value && in_array( $value[0], [ '=', '+', '-', '@', "\t", "\r" ], true ) ) {
+			return "'" . $value;
+		}
+		return $value;
 	}
 }

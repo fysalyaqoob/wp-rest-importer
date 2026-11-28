@@ -1,14 +1,16 @@
 <?php
 /**
  * Plugin Name: WP REST Importer
- * Plugin URI:  https://github.com/fysalyaqoob/wp-rest-importer
+ * Plugin URI:  https://www.fysalyaqoob.com/
  * Description: Import posts, pages, media, categories, tags and authors from any public WordPress site via REST API.
- * Version:     1.1.0
+ * Version:     1.1.1
  * Author:      Faisal Yaqoob
- * Author URI:  https://fysalyaqoob.com
- * License:     GPL2
+ * Author URI:  https://www.fysalyaqoob.com/
+ * License:     GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wp-rest-importer
  * Requires at least: 5.8
+ * Tested up to: 6.7
  * Requires PHP: 7.4
  */
 
@@ -16,29 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_filter( 'auto_update_plugin', function( $update, $item ) {
-	if ( isset( $item->slug ) && $item->slug === 'wp-rest-importer' ) {
-		return false;
-	}
-	return $update;
-}, 10, 2 );
-
-add_filter( 'http_request_args', function( $args, $url ) {
-	if ( strpos( $url, 'api.wordpress.org/plugins/update-check' ) !== false
-		&& isset( $args['body'] )
-		&& is_array( $args['body'] )
-		&& isset( $args['body']['plugins'] )
-	) {
-		$plugins = json_decode( $args['body']['plugins'], true );
-		if ( is_array( $plugins ) && isset( $plugins['plugins']['wp-rest-importer/wp-rest-importer.php'] ) ) {
-			unset( $plugins['plugins']['wp-rest-importer/wp-rest-importer.php'] );
-			$args['body']['plugins'] = wp_json_encode( $plugins );
-		}
-	}
-	return $args;
-}, 10, 2 );
-
-define( 'WPRESTI_VERSION', '1.1.0' );
+define( 'WPRESTI_VERSION', '1.1.1' );
 define( 'WPRESTI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPRESTI_URL', plugin_dir_url( __FILE__ ) );
 

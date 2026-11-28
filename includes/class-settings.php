@@ -20,7 +20,7 @@ class WPRestI_Settings {
 			'rate_limit_per_min'   => 60,
 			'max_rest_pages'       => 0,
 			'max_queue_attempts'   => 3,
-			'meta_allowlist'       => "_thumbnail_id\n_wp_page_template\n_yoast_\nrank_math_\n_acf_",
+			'meta_allowlist'       => "_thumbnail_id\n_wp_page_template\n_yoast_*\nrank_math_*\n_acf_*",
 			'import_private_meta'  => false,
 			'import_serialized_meta' => true,
 			'import_acf_meta'      => true,

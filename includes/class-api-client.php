@@ -419,12 +419,16 @@ class WPRestI_API_Client {
 	}
 
 	private function is_safe_url( string $url ): bool {
+		$scheme = wp_parse_url( $url, PHP_URL_SCHEME );
+		if ( ! in_array( strtolower( (string) $scheme ), [ 'http', 'https' ], true ) ) {
+			return false;
+		}
 		$host = wp_parse_url( $url, PHP_URL_HOST );
 		if ( ! $host ) {
 			return false;
 		}
 		$ip = gethostbyname( $host );
-		if ( $ip === $host ) {
+		if ( $ip === $host && ! filter_var( $host, FILTER_VALIDATE_IP ) ) {
 			return false;
 		}
 		return (bool) filter_var(

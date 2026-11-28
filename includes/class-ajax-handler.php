@@ -263,9 +263,9 @@ class WPRestI_Ajax_Handler {
 	public function handle_reassign_run(): void {
 		$this->verify_request();
 
-		$reassigned = 0;
-		$unmatched  = 0;
-		$paged      = 1;
+		$reassigned  = 0;
+		$unmatched   = 0;
+		$skipped_ids = [];
 
 		$post_types = array_values(
 			array_diff(
@@ -275,21 +275,25 @@ class WPRestI_Ajax_Handler {
 		);
 
 		do {
-			$posts = get_posts(
-				[
-					'post_type'      => $post_types,
-					'post_status'    => 'any',
-					'posts_per_page' => 500,
-					'paged'          => $paged,
-					'fields'         => 'ids',
-					'meta_query'     => [
-						[
-							'key'     => '_original_author_login',
-							'compare' => 'EXISTS',
-						],
+			$query_args = [
+				'post_type'      => $post_types,
+				'post_status'    => 'any',
+				'posts_per_page' => 500,
+				'paged'          => 1,
+				'fields'         => 'ids',
+				'meta_query'     => [
+					[
+						'key'     => '_original_author_login',
+						'compare' => 'EXISTS',
 					],
-				]
-			);
+				],
+			];
+
+			if ( ! empty( $skipped_ids ) ) {
+				$query_args['post__not_in'] = $skipped_ids;
+			}
+
+			$posts = get_posts( $query_args );
 
 			if ( empty( $posts ) ) {
 				break;
@@ -315,6 +319,7 @@ class WPRestI_Ajax_Handler {
 
 				if ( ! $login || ! isset( $user_map[ $login ] ) ) {
 					$unmatched++;
+					$skipped_ids[] = (int) $post_id;
 					continue;
 				}
 
@@ -328,6 +333,7 @@ class WPRestI_Ajax_Handler {
 
 				if ( is_wp_error( $update_id ) ) {
 					$unmatched++;
+					$skipped_ids[] = (int) $post_id;
 					continue;
 				}
 
@@ -337,8 +343,6 @@ class WPRestI_Ajax_Handler {
 
 				$reassigned++;
 			}
-
-			$paged++;
 		} while ( count( $posts ) === 500 );
 
 		wp_send_json_success(

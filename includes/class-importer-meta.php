@@ -153,7 +153,8 @@ class WPRestI_Importer_Meta {
 
 		if ( is_string( $value ) && is_serialized( $value ) ) {
 			if ( WPRestI_Settings::get( 'import_serialized_meta' ) ) {
-				return maybe_unserialize( $value );
+				$unserialized = @unserialize( trim( $value ), [ 'allowed_classes' => false ] );
+				return false !== $unserialized || 'b:0;' === trim( $value ) ? $unserialized : null;
 			}
 			return null;
 		}
