@@ -324,9 +324,11 @@ class WPRestI_Queue_Store {
 			return 0;
 		}
 
+		$table = $this->log_table();
+
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				'SELECT COUNT(*) FROM ' . $this->log_table() . ' WHERE session_id = %s',
+				"SELECT COUNT(*) FROM {$table} WHERE session_id = %s",
 				$session_id
 			)
 		);
@@ -344,13 +346,15 @@ class WPRestI_Queue_Store {
 			return [];
 		}
 
+		$table = $this->log_table();
+
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT title, item_type AS type, format, status, action, logged_at AS time
-				FROM ' . $this->log_table() . '
+				"SELECT title, item_type AS type, format, status, action, logged_at AS time
+				FROM {$table}
 				WHERE session_id = %s
 				ORDER BY id DESC
-				LIMIT %d OFFSET %d',
+				LIMIT %d OFFSET %d",
 				$session_id,
 				$limit,
 				max( 0, $offset )
@@ -371,23 +375,24 @@ class WPRestI_Queue_Store {
 			return '';
 		}
 
+		$table = $this->log_table();
+
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT title, item_type, format, status, action, logged_at
-				FROM ' . $this->log_table() . '
+				"SELECT title, item_type, format, status, action, logged_at
+				FROM {$table}
 				WHERE session_id = %s
-				ORDER BY id ASC',
+				ORDER BY id ASC",
 				$session_id
 			),
 			ARRAY_A
 		);
 
-		$out = fopen( 'php://temp', 'r+' );
-		fputcsv( $out, [ 'Title', 'Type', 'Format', 'Status', 'Action', 'Time' ] );
+		$lines   = [];
+		$lines[] = self::format_csv_row( [ 'Title', 'Type', 'Format', 'Status', 'Action', 'Time' ] );
 
 		foreach ( (array) $rows as $row ) {
-			fputcsv(
-				$out,
+			$lines[] = self::format_csv_row(
 				[
 					self::sanitize_csv_cell( (string) ( $row['title'] ?? '' ) ),
 					self::sanitize_csv_cell( (string) ( $row['item_type'] ?? '' ) ),
@@ -399,11 +404,20 @@ class WPRestI_Queue_Store {
 			);
 		}
 
-		rewind( $out );
-		$csv = stream_get_contents( $out );
-		fclose( $out );
+		return implode( "\r\n", $lines ) . "\r\n";
+	}
 
-		return $csv ?: '';
+	/**
+	 * Format a single RFC 4180 CSV row without stream fopen/fclose calls.
+	 *
+	 * @param string[] $fields
+	 */
+	private static function format_csv_row( array $fields ): string {
+		$escaped = [];
+		foreach ( $fields as $field ) {
+			$escaped[] = '"' . str_replace( '"', '""', $field ) . '"';
+		}
+		return implode( ',', $escaped );
 	}
 
 	/**

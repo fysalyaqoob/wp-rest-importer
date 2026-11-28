@@ -117,11 +117,13 @@ class WPRestI_Import_Runner {
 
 			$message = $fetch_complete
 				? sprintf(
+					/* translators: 1: done count, 2: total count */
 					__( 'Finishing import (%1$d of %2$d)…', 'restpull-rest-api-content-importer' ),
 					(int) $progress['done'],
 					(int) $progress['total']
 				)
 				: sprintf(
+					/* translators: 1: fetched count, 2: total count */
 					__( 'Loaded %1$d of %2$d from remote site…', 'restpull-rest-api-content-importer' ),
 					(int) ( $progress['fetched'] ?? 0 ),
 					(int) $progress['total']
@@ -140,6 +142,7 @@ class WPRestI_Import_Runner {
 			WPRestI_Background::unschedule();
 			self::maybe_send_completion_email( $progress );
 			$message = sprintf(
+				/* translators: %d: number of items processed */
 				__( 'Import complete! %d items processed.', 'restpull-rest-api-content-importer' ),
 				(int) $progress['done']
 			);
@@ -353,6 +356,7 @@ class WPRestI_Import_Runner {
 		);
 
 		$body = sprintf(
+			/* translators: 1: processed count, 2: skipped count, 3: source URL */
 			__( "Import completed.\n\nProcessed: %1\$d\nSkipped: %2\$d\nSource: %3\$s\n", 'restpull-rest-api-content-importer' ),
 			(int) ( $progress['done'] ?? 0 ),
 			(int) ( $progress['skipped'] ?? 0 ),
@@ -1082,9 +1086,11 @@ class WPRestI_Import_Runner {
 		}
 		$secs = time() - $started;
 		if ( $secs < 60 ) {
+			/* translators: %d: elapsed seconds */
 			return sprintf( __( '%ds elapsed', 'restpull-rest-api-content-importer' ), $secs );
 		}
-		return sprintf( __( '%dm %ds elapsed', 'restpull-rest-api-content-importer' ), (int) floor( $secs / 60 ), $secs % 60 );
+		/* translators: 1: elapsed minutes, 2: elapsed seconds */
+		return sprintf( __( '%1$dm %2$ds elapsed', 'restpull-rest-api-content-importer' ), (int) floor( $secs / 60 ), $secs % 60 );
 	}
 
 	/**
