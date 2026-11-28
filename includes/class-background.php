@@ -39,7 +39,7 @@ class WPRestI_Background {
 	public static function register_interval( array $schedules ): array {
 		$schedules['wpresti_import_interval'] = [
 			'interval' => 30,
-			'display'  => __( 'Every 30 seconds (RestPull Importer)', 'wp-rest-importer' ),
+			'display'  => __( 'Every 30 seconds (RestPull Importer)', 'restpull-rest-api-content-importer' ),
 		];
 		return $schedules;
 	}
@@ -58,7 +58,7 @@ class WPRestI_Background {
 		}
 
 		if ( (int) ( $progress['consecutive_errors'] ?? 0 ) >= self::MAX_CONSECUTIVE_ERRORS ) {
-			$progress['last_error'] = __( 'Background import paused after repeated errors.', 'wp-rest-importer' );
+			$progress['last_error'] = __( 'Background import paused after repeated errors.', 'restpull-rest-api-content-importer' );
 			update_option( 'wpresti_progress', $progress, false );
 			self::unschedule();
 			return;

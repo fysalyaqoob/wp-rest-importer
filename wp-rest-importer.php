@@ -3,12 +3,12 @@
  * Plugin Name: RestPull – REST API Content Importer
  * Plugin URI:  https://www.fysalyaqoob.com/
  * Description: Import posts, pages, media, categories, tags and authors from any public WordPress site via REST API.
- * Version:     1.1.2
+ * Version:     1.0.0
  * Author:      Faisal Yaqoob
  * Author URI:  https://www.fysalyaqoob.com/
  * License:     GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: wp-rest-importer
+ * Text Domain: restpull-rest-api-content-importer
  * Requires at least: 5.8
  * Tested up to: 6.7
  * Requires PHP: 7.4
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPRESTI_VERSION', '1.1.2' );
+define( 'WPRESTI_VERSION', '1.0.0' );
 define( 'WPRESTI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPRESTI_URL', plugin_dir_url( __FILE__ ) );
 

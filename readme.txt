@@ -4,7 +4,7 @@ Tags: rest api, importer, migration, gutenberg, content
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,13 +30,13 @@ Built by [Faisal Yaqoob](https://www.fysalyaqoob.com/), it is designed for clean
 
 = External Services & Data Requests =
 
-This plugin connects only to the remote WordPress site URL that you explicitly enter in **Tools -> WP REST Importer** in order to fetch REST API content (`wp-json/wp/v2/...`) and download referenced media files during an import. No data is sent to the plugin author or any third-party analytics service.
+This plugin connects only to the remote WordPress site URL that you explicitly enter in **Tools -> RestPull Importer** in order to fetch REST API content (`wp-json/wp/v2/...`) and download referenced media files during an import. No data is sent to the plugin author or any third-party analytics service.
 
 == Installation ==
 
-1. Upload the `wp-rest-importer` folder to `/wp-content/plugins/`, or install the plugin directly through the WordPress Plugins screen.
+1. Upload the plugin folder to `/wp-content/plugins/`, or install the plugin directly through the WordPress Plugins screen.
 2. Activate the plugin through the **Plugins** screen in WordPress.
-3. Navigate to **Tools -> WP REST Importer**.
+3. Navigate to **Tools -> RestPull Importer**.
 4. Enter the source WordPress site URL and click **Test Connection**, then configure your options and click **Start Import**.
 
 == Frequently Asked Questions ==
@@ -55,18 +55,8 @@ Yes. Enter the custom post type's REST base (for example, `portfolio`) under Fil
 
 == Changelog ==
 
-= 1.1.2 =
-* Renamed plugin display name to "RestPull – REST API Content Importer" for WordPress.org trademark and naming guideline compliance.
-
-= 1.1.1 =
-* Fixed PHP 7.4 compatibility in slug normalization (`strpos` instead of PHP 8-only `str_contains`).
-* Fixed author reassignment pagination so matching posts are never skipped across batches.
-* Fixed default private meta allowlist wildcards (`_yoast_*`, `rank_math_*`, `_acf_*`).
-* Hardened serialized meta handling (`allowed_classes => false`), URL scheme validation, and CSV export formula neutralization.
-* Removed non-standard update-check filters and added WordPress.org `readme.txt` and `LICENSE`.
-
-= 1.1.0 =
-* Added background processing via WP-Cron / Action Scheduler, dry-run mode, and custom queue tables.
-
 = 1.0.0 =
-* Initial release.
+* Initial public WordPress.org release of RestPull – REST API Content Importer.
+* Full-site and slug-based REST API imports for posts, pages, and custom post types.
+* Background processing via WP-Cron / Action Scheduler, dry-run mode, and custom queue/log tables with CSV export.
+* Gutenberg block remapping, media sideloading, internal link rewriting, Yoast/Rank Math SEO meta, and author reassignment.

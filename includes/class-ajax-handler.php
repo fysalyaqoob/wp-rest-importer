@@ -30,7 +30,7 @@ class WPRestI_Ajax_Handler {
 		check_ajax_referer( 'wpresti_nonce', 'nonce' );
 
 		if ( ! WPRestI_Settings::current_user_can() ) {
-			wp_send_json_error( [ 'message' => __( 'Unauthorized', 'wp-rest-importer' ) ], 403 );
+			wp_send_json_error( [ 'message' => __( 'Unauthorized', 'restpull-rest-api-content-importer' ) ], 403 );
 		}
 	}
 
@@ -73,13 +73,13 @@ class WPRestI_Ajax_Handler {
 	public function handle_cancel(): void {
 		$this->verify_request();
 		$this->runner->cancel_import();
-		wp_send_json_success( [ 'message' => __( 'Import cancelled.', 'wp-rest-importer' ) ] );
+		wp_send_json_success( [ 'message' => __( 'Import cancelled.', 'restpull-rest-api-content-importer' ) ] );
 	}
 
 	public function handle_clear_session(): void {
 		$this->verify_request();
 		$this->runner->clear_session();
-		wp_send_json_success( [ 'message' => __( 'Import session cleared.', 'wp-rest-importer' ) ] );
+		wp_send_json_success( [ 'message' => __( 'Import session cleared.', 'restpull-rest-api-content-importer' ) ] );
 	}
 
 	public function handle_get_progress(): void {
@@ -161,7 +161,7 @@ class WPRestI_Ajax_Handler {
 		$session  = $progress['session_id'] ?? '';
 
 		if ( '' === $session ) {
-			wp_send_json_error( [ 'message' => __( 'No import session found.', 'wp-rest-importer' ) ] );
+			wp_send_json_error( [ 'message' => __( 'No import session found.', 'restpull-rest-api-content-importer' ) ] );
 		}
 
 		$store = new WPRestI_Queue_Store();
@@ -183,7 +183,7 @@ class WPRestI_Ajax_Handler {
 
 		wp_send_json_success(
 			[
-				'message'  => __( 'Settings saved.', 'wp-rest-importer' ),
+				'message'  => __( 'Settings saved.', 'restpull-rest-api-content-importer' ),
 				'settings' => $settings,
 			]
 		);

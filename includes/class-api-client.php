@@ -37,7 +37,7 @@ class WPRestI_API_Client {
 		$root = $this->site_url . 'wp-json/';
 
 		if ( ! $this->is_safe_url( $root ) ) {
-			return new WP_Error( 'blocked_url', __( 'Request blocked: URL resolves to a private or reserved address.', 'wp-rest-importer' ) );
+			return new WP_Error( 'blocked_url', __( 'Request blocked: URL resolves to a private or reserved address.', 'restpull-rest-api-content-importer' ) );
 		}
 
 		$response = $this->request_with_retry( $root, $this->build_request_args( 30 ) );
@@ -52,7 +52,7 @@ class WPRestI_API_Client {
 				'bad_response',
 				sprintf(
 					/* translators: %d: HTTP status code */
-					__( 'REST API unreachable (HTTP %d).', 'wp-rest-importer' ),
+					__( 'REST API unreachable (HTTP %d).', 'restpull-rest-api-content-importer' ),
 					$code
 				)
 			);
@@ -84,7 +84,7 @@ class WPRestI_API_Client {
 			'post_types'    => is_wp_error( $types ) ? [] : $types,
 			'message'       => sprintf(
 				/* translators: 1: post count, 2: page count */
-				__( 'Connected. Found %1$d posts and %2$d pages.', 'wp-rest-importer' ),
+				__( 'Connected. Found %1$d posts and %2$d pages.', 'restpull-rest-api-content-importer' ),
 				$post_total,
 				$page_total
 			),
@@ -98,7 +98,7 @@ class WPRestI_API_Client {
 		$url = $this->site_url . 'wp-json/wp/v2/types';
 
 		if ( ! $this->is_safe_url( $url ) ) {
-			return new WP_Error( 'blocked_url', __( 'Request blocked: URL resolves to a private or reserved address.', 'wp-rest-importer' ) );
+			return new WP_Error( 'blocked_url', __( 'Request blocked: URL resolves to a private or reserved address.', 'restpull-rest-api-content-importer' ) );
 		}
 
 		$response = $this->request_with_retry( $url, $this->build_request_args( 30 ) );
@@ -108,7 +108,7 @@ class WPRestI_API_Client {
 		}
 
 		if ( 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
-			return new WP_Error( 'bad_response', __( 'Could not fetch post types.', 'wp-rest-importer' ) );
+			return new WP_Error( 'bad_response', __( 'Could not fetch post types.', 'restpull-rest-api-content-importer' ) );
 		}
 
 		$body  = json_decode( wp_remote_retrieve_body( $response ), true );
@@ -183,7 +183,7 @@ class WPRestI_API_Client {
 		$slug = WPRestI_Import_Runner::normalize_slug( $slug );
 
 		if ( '' === $slug ) {
-			return new WP_Error( 'invalid_slug', __( 'Slug is required.', 'wp-rest-importer' ) );
+			return new WP_Error( 'invalid_slug', __( 'Slug is required.', 'restpull-rest-api-content-importer' ) );
 		}
 
 		$result = $this->request_collection(
@@ -291,13 +291,13 @@ class WPRestI_API_Client {
 	private function request_collection( string $post_type, array $extra_args = [] ) {
 		$post_type = sanitize_key( $post_type );
 		if ( '' === $post_type ) {
-			return new WP_Error( 'invalid_post_type', __( 'Invalid post type.', 'wp-rest-importer' ) );
+			return new WP_Error( 'invalid_post_type', __( 'Invalid post type.', 'restpull-rest-api-content-importer' ) );
 		}
 
 		$endpoint = $this->site_url . 'wp-json/wp/v2/' . rawurlencode( $post_type );
 
 		if ( ! $this->is_safe_url( $endpoint ) ) {
-			return new WP_Error( 'blocked_url', __( 'Request blocked: URL resolves to a private or reserved address.', 'wp-rest-importer' ) );
+			return new WP_Error( 'blocked_url', __( 'Request blocked: URL resolves to a private or reserved address.', 'restpull-rest-api-content-importer' ) );
 		}
 
 		$query_args = array_merge(
@@ -323,7 +323,7 @@ class WPRestI_API_Client {
 		$url = add_query_arg( $query_args, $endpoint );
 
 		if ( ! $this->is_safe_url( $url ) ) {
-			return new WP_Error( 'blocked_url', __( 'Request blocked: URL resolves to a private or reserved address.', 'wp-rest-importer' ) );
+			return new WP_Error( 'blocked_url', __( 'Request blocked: URL resolves to a private or reserved address.', 'restpull-rest-api-content-importer' ) );
 		}
 
 		$response = $this->request_with_retry( $url, $this->build_request_args( 60 ) );
@@ -335,7 +335,7 @@ class WPRestI_API_Client {
 		$code = (int) wp_remote_retrieve_response_code( $response );
 
 		if ( 401 === $code ) {
-			return new WP_Error( 'auth_failed', __( 'Authentication failed (HTTP 401).', 'wp-rest-importer' ) );
+			return new WP_Error( 'auth_failed', __( 'Authentication failed (HTTP 401).', 'restpull-rest-api-content-importer' ) );
 		}
 
 		if ( 200 !== $code ) {
@@ -343,7 +343,7 @@ class WPRestI_API_Client {
 				'bad_response',
 				sprintf(
 					/* translators: 1: HTTP code, 2: URL */
-					__( 'Received HTTP %1$d from %2$s', 'wp-rest-importer' ),
+					__( 'Received HTTP %1$d from %2$s', 'restpull-rest-api-content-importer' ),
 					$code,
 					$url
 				)
@@ -362,7 +362,7 @@ class WPRestI_API_Client {
 		$items = json_decode( $body, true );
 
 		if ( json_last_error() !== JSON_ERROR_NONE ) {
-			return new WP_Error( 'json_error', __( 'Invalid JSON in API response.', 'wp-rest-importer' ) );
+			return new WP_Error( 'json_error', __( 'Invalid JSON in API response.', 'restpull-rest-api-content-importer' ) );
 		}
 
 		if ( ! is_array( $items ) ) {
@@ -404,7 +404,7 @@ class WPRestI_API_Client {
 						'bad_response',
 						sprintf(
 							/* translators: %d: HTTP status code */
-							__( 'Remote server returned HTTP %d after retries.', 'wp-rest-importer' ),
+							__( 'Remote server returned HTTP %d after retries.', 'restpull-rest-api-content-importer' ),
 							$code
 						)
 					);
@@ -415,7 +415,7 @@ class WPRestI_API_Client {
 			$delay = min( 8, $delay * 2 );
 		}
 
-		return new WP_Error( 'request_failed', __( 'Remote request failed after retries.', 'wp-rest-importer' ) );
+		return new WP_Error( 'request_failed', __( 'Remote request failed after retries.', 'restpull-rest-api-content-importer' ) );
 	}
 
 	private function is_safe_url( string $url ): bool {

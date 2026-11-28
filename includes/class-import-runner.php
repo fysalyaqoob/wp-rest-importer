@@ -23,7 +23,7 @@ class WPRestI_Import_Runner {
 	 */
 	public function run_step( ?array $request_params = null ) {
 		if ( get_transient( 'wpresti_step_lock' ) ) {
-			return new WP_Error( 'locked', __( 'A step is already processing. Please wait.', 'wp-rest-importer' ) );
+			return new WP_Error( 'locked', __( 'A step is already processing. Please wait.', 'restpull-rest-api-content-importer' ) );
 		}
 		set_transient( 'wpresti_step_lock', 1, 120 );
 
@@ -31,17 +31,17 @@ class WPRestI_Import_Runner {
 
 		if ( empty( $progress ) || empty( $progress['session_id'] ) ) {
 			delete_transient( 'wpresti_step_lock' );
-			return new WP_Error( 'no_session', __( 'Import session expired. Please start again.', 'wp-rest-importer' ) );
+			return new WP_Error( 'no_session', __( 'Import session expired. Please start again.', 'restpull-rest-api-content-importer' ) );
 		}
 
 		if ( ! empty( $progress['cancelled'] ) ) {
 			delete_transient( 'wpresti_step_lock' );
-			return new WP_Error( 'cancelled', __( 'Import was cancelled.', 'wp-rest-importer' ) );
+			return new WP_Error( 'cancelled', __( 'Import was cancelled.', 'restpull-rest-api-content-importer' ) );
 		}
 
 		if ( ! $this->check_rate_limit() ) {
 			delete_transient( 'wpresti_step_lock' );
-			return new WP_Error( 'rate_limit', __( 'Too many requests. Please wait a moment.', 'wp-rest-importer' ) );
+			return new WP_Error( 'rate_limit', __( 'Too many requests. Please wait a moment.', 'restpull-rest-api-content-importer' ) );
 		}
 
 		$params = $this->resolve_step_params( $progress, $request_params );
@@ -64,7 +64,7 @@ class WPRestI_Import_Runner {
 			$pending   = $this->store->count_pending( $session_id );
 			$message   = sprintf(
 				/* translators: 1: done count, 2: total count */
-				__( 'Imported %1$d of %2$d…', 'wp-rest-importer' ),
+				__( 'Imported %1$d of %2$d…', 'restpull-rest-api-content-importer' ),
 				(int) $progress['done'],
 				(int) $progress['total']
 			);
@@ -95,7 +95,7 @@ class WPRestI_Import_Runner {
 					'queued'         => $this->store->count_pending( $session_id ),
 					'log'            => [],
 					'log_total'      => $this->store->count_logs( $session_id ),
-					'message'        => __( 'Authentication failed; continuing with public API. Draft/private content and raw Gutenberg blocks may be missing.', 'wp-rest-importer' ),
+					'message'        => __( 'Authentication failed; continuing with public API. Draft/private content and raw Gutenberg blocks may be missing.', 'restpull-rest-api-content-importer' ),
 					'auth_retry'     => true,
 					'auth_warning'   => true,
 				];
@@ -107,7 +107,7 @@ class WPRestI_Import_Runner {
 			if ( $fetch_complete && 0 === $pending && 0 === (int) $progress['total'] ) {
 				$this->cleanup_session( $progress );
 				delete_transient( 'wpresti_step_lock' );
-				return new WP_Error( 'empty', __( 'No items found matching your filters.', 'wp-rest-importer' ) );
+				return new WP_Error( 'empty', __( 'No items found matching your filters.', 'restpull-rest-api-content-importer' ) );
 			}
 
 			if ( $pending > 0 && empty( $batch_log ) ) {
@@ -117,12 +117,12 @@ class WPRestI_Import_Runner {
 
 			$message = $fetch_complete
 				? sprintf(
-					__( 'Finishing import (%1$d of %2$d)…', 'wp-rest-importer' ),
+					__( 'Finishing import (%1$d of %2$d)…', 'restpull-rest-api-content-importer' ),
 					(int) $progress['done'],
 					(int) $progress['total']
 				)
 				: sprintf(
-					__( 'Loaded %1$d of %2$d from remote site…', 'wp-rest-importer' ),
+					__( 'Loaded %1$d of %2$d from remote site…', 'restpull-rest-api-content-importer' ),
 					(int) ( $progress['fetched'] ?? 0 ),
 					(int) $progress['total']
 				);
@@ -140,7 +140,7 @@ class WPRestI_Import_Runner {
 			WPRestI_Background::unschedule();
 			self::maybe_send_completion_email( $progress );
 			$message = sprintf(
-				__( 'Import complete! %d items processed.', 'wp-rest-importer' ),
+				__( 'Import complete! %d items processed.', 'restpull-rest-api-content-importer' ),
 				(int) $progress['done']
 			);
 		}
@@ -239,7 +239,7 @@ class WPRestI_Import_Runner {
 				'background'     => ! empty( $progress['background'] ),
 				'message'        => sprintf(
 					/* translators: %d: number of items */
-					__( 'Slug import: found %d item(s). Starting import…', 'wp-rest-importer' ),
+					__( 'Slug import: found %d item(s). Starting import…', 'restpull-rest-api-content-importer' ),
 					$queued
 				),
 			];
@@ -272,7 +272,7 @@ class WPRestI_Import_Runner {
 			'total'          => 0,
 			'queued'         => 0,
 			'background'     => ! empty( $progress['background'] ),
-			'message'        => __( 'Connecting to remote site…', 'wp-rest-importer' ),
+			'message'        => __( 'Connecting to remote site…', 'restpull-rest-api-content-importer' ),
 		];
 	}
 
@@ -296,7 +296,7 @@ class WPRestI_Import_Runner {
 				$client = $this->make_client( $params['site_url'], $params, 'public' );
 				$result = $client->test_connection();
 				if ( ! is_wp_error( $result ) ) {
-					$result['auth_warning'] = __( 'Credentials rejected (HTTP 401). Public API is reachable.', 'wp-rest-importer' );
+					$result['auth_warning'] = __( 'Credentials rejected (HTTP 401). Public API is reachable.', 'restpull-rest-api-content-importer' );
 				}
 			}
 			return $result;
@@ -348,12 +348,12 @@ class WPRestI_Import_Runner {
 
 		$subject = sprintf(
 			/* translators: %s: site name */
-			__( '[%s] RestPull Importer finished', 'wp-rest-importer' ),
+			__( '[%s] RestPull Importer finished', 'restpull-rest-api-content-importer' ),
 			wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES )
 		);
 
 		$body = sprintf(
-			__( "Import completed.\n\nProcessed: %1\$d\nSkipped: %2\$d\nSource: %3\$s\n", 'wp-rest-importer' ),
+			__( "Import completed.\n\nProcessed: %1\$d\nSkipped: %2\$d\nSource: %3\$s\n", 'restpull-rest-api-content-importer' ),
 			(int) ( $progress['done'] ?? 0 ),
 			(int) ( $progress['skipped'] ?? 0 ),
 			$progress['site_url'] ?? ''
@@ -394,7 +394,7 @@ class WPRestI_Import_Runner {
 				'invalid_post_type',
 				sprintf(
 					/* translators: %s: post type slug */
-					__( 'Post type “%s” is not registered on this site.', 'wp-rest-importer' ),
+					__( 'Post type “%s” is not registered on this site.', 'restpull-rest-api-content-importer' ),
 					$target_post_type
 				)
 			);
@@ -414,7 +414,7 @@ class WPRestI_Import_Runner {
 		if ( 'slug' === $import_scope && empty( $slugs ) ) {
 			return new WP_Error(
 				'missing_slug',
-				__( 'Enter at least one valid slug for a slug import.', 'wp-rest-importer' )
+				__( 'Enter at least one valid slug for a slug import.', 'restpull-rest-api-content-importer' )
 			);
 		}
 
@@ -423,7 +423,7 @@ class WPRestI_Import_Runner {
 		}
 
 		if ( $require_url && ! $site_url ) {
-			return new WP_Error( 'missing_url', __( 'Site URL is required.', 'wp-rest-importer' ) );
+			return new WP_Error( 'missing_url', __( 'Site URL is required.', 'restpull-rest-api-content-importer' ) );
 		}
 
 		return [
@@ -681,13 +681,13 @@ class WPRestI_Import_Runner {
 		$import_type = $params['import_type'] ?? 'both';
 
 		if ( 'pages' === $import_type ) {
-			return __( 'No page found with the given slug(s) on the source site.', 'wp-rest-importer' );
+			return __( 'No page found with the given slug(s) on the source site.', 'restpull-rest-api-content-importer' );
 		}
 		if ( 'posts' === $import_type ) {
-			return __( 'No post found with the given slug(s) on the source site.', 'wp-rest-importer' );
+			return __( 'No post found with the given slug(s) on the source site.', 'restpull-rest-api-content-importer' );
 		}
 
-		return __( 'No post or page found with the given slug(s) on the source site.', 'wp-rest-importer' );
+		return __( 'No post or page found with the given slug(s) on the source site.', 'restpull-rest-api-content-importer' );
 	}
 
 	/**
@@ -1082,9 +1082,9 @@ class WPRestI_Import_Runner {
 		}
 		$secs = time() - $started;
 		if ( $secs < 60 ) {
-			return sprintf( __( '%ds elapsed', 'wp-rest-importer' ), $secs );
+			return sprintf( __( '%ds elapsed', 'restpull-rest-api-content-importer' ), $secs );
 		}
-		return sprintf( __( '%dm %ds elapsed', 'wp-rest-importer' ), (int) floor( $secs / 60 ), $secs % 60 );
+		return sprintf( __( '%dm %ds elapsed', 'restpull-rest-api-content-importer' ), (int) floor( $secs / 60 ), $secs % 60 );
 	}
 
 	/**

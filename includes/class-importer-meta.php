@@ -153,6 +153,7 @@ class WPRestI_Importer_Meta {
 
 		if ( is_string( $value ) && is_serialized( $value ) ) {
 			if ( WPRestI_Settings::get( 'import_serialized_meta' ) ) {
+				// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- Restricted with allowed_classes => false.
 				$unserialized = @unserialize( trim( $value ), [ 'allowed_classes' => false ] );
 				return false !== $unserialized || 'b:0;' === trim( $value ) ? $unserialized : null;
 			}
