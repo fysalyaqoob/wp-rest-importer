@@ -1,7 +1,7 @@
 # RestPull – REST API Content Importer
 by Faisal Yaqoob — https://www.fysalyaqoob.com/
 
-Import posts, pages, and custom post types from any public WordPress site via the WP REST API.
+Import WordPress posts, pages, and custom post types from any public WordPress site using the WordPress REST API. Use it to migrate content between sites, sync staging to production, or copy a single page by slug, with Gutenberg blocks, media, SEO meta, and authors carried over.
 
 ## Features
 
@@ -30,9 +30,9 @@ Import posts, pages, and custom post types from any public WordPress site via th
 
 ## Installation
 
-1. Upload plugin to `wp-content/plugins/wp-rest-importer`
-2. Activate
-3. Go to **Tools → WP REST Importer**
+1. Download the latest ZIP from the [Releases page](https://github.com/fysalyaqoob/wp-rest-importer/releases) or upload the plugin folder to `wp-content/plugins/`
+2. Activate the plugin
+3. Go to **Tools → RestPull Importer**
 
 ## Usage
 
@@ -43,6 +43,18 @@ Import posts, pages, and custom post types from any public WordPress site via th
 5. **Download log CSV** when finished
 6. **Reassign Authors** after creating matching local users
 
+## Example output
+
+Each imported item is written to the import log, which you can view in the admin and download as CSV. The columns are:
+
+| Title | Type | Format | Status | Action | Time |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| About Us | page | gutenberg-raw | Created | Created | 14:02:11 |
+| Pricing | page | classic | Updated | Updated | 14:02:13 |
+| Hello World | post | gutenberg-reconstructed | Skipped (exists) | Skipped | 14:02:14 |
+
+`Format` shows how the content was detected: `gutenberg-raw` (raw blocks, needs an Application Password on the source site), `gutenberg-reconstructed` (rebuilt from rendered HTML), or `classic`. Use **Dry run** to preview what would be created or updated without writing anything.
+
 ## Settings
 
 **Settings** tab: batch size, REST page size, default import mode, SSL verify, rate limit, completion email.
@@ -51,6 +63,12 @@ Import posts, pages, and custom post types from any public WordPress site via th
 
 Removing the plugin deletes custom tables and options (`uninstall.php`).
 
+## Support and contributing
+
+- **Questions and bug reports:** [open an issue](https://github.com/fysalyaqoob/wp-rest-importer/issues). Include your WordPress and PHP versions and the log CSV if an import failed.
+- **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests are welcome; please run `php -l` on changed files first.
+- **Custom WordPress development:** [fysalyaqoob.com](https://www.fysalyaqoob.com/)
+
 ## License
 
-GPL2 — https://www.gnu.org/licenses/gpl-2.0.html
+GPL-2.0-or-later — https://www.gnu.org/licenses/gpl-2.0.html
