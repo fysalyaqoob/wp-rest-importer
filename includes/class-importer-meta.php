@@ -113,7 +113,7 @@ class WPRestI_Importer_Meta {
 			if ( '' === $field_key ) {
 				continue;
 			}
-			update_field( $field_key, $value, $post_id );
+			update_field( $field_key, $this->sanitize_meta_recursive( $value ), $post_id );
 		}
 	}
 
@@ -146,7 +146,7 @@ class WPRestI_Importer_Meta {
 	private function normalize_meta_value( $value ) {
 		if ( is_array( $value ) || is_object( $value ) ) {
 			if ( WPRestI_Settings::get( 'import_serialized_meta' ) ) {
-				return $value;
+				return $this->sanitize_meta_recursive( $value );
 			}
 			return null;
 		}
@@ -155,7 +155,10 @@ class WPRestI_Importer_Meta {
 			if ( WPRestI_Settings::get( 'import_serialized_meta' ) ) {
 				// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- Restricted with allowed_classes => false.
 				$unserialized = @unserialize( trim( $value ), [ 'allowed_classes' => false ] );
-				return false !== $unserialized || 'b:0;' === trim( $value ) ? $unserialized : null;
+				if ( false !== $unserialized || 'b:0;' === trim( $value ) ) {
+					return $this->sanitize_meta_recursive( $unserialized );
+				}
+				return null;
 			}
 			return null;
 		}
@@ -165,5 +168,32 @@ class WPRestI_Importer_Meta {
 		}
 
 		return wp_kses_post( (string) $value );
+	}
+
+	/**
+	 * Recursively sanitize nested meta/ACF values to prevent script or style injection.
+	 *
+	 * @param mixed $value
+	 * @return mixed
+	 */
+	private function sanitize_meta_recursive( $value ) {
+		if ( is_array( $value ) ) {
+			$clean = [];
+			foreach ( $value as $k => $v ) {
+				$clean[ $k ] = $this->sanitize_meta_recursive( $v );
+			}
+			return $clean;
+		}
+
+		if ( is_object( $value ) ) {
+			return $this->sanitize_meta_recursive( get_object_vars( $value ) );
+		}
+
+		if ( is_bool( $value ) || is_int( $value ) || is_float( $value ) || null === $value ) {
+			return $value;
+		}
+
+		$str = preg_replace( '#<(script|style|iframe|object|embed)\b[^>]*>[\s\S]*?</\1>#i', '', (string) $value ) ?? (string) $value;
+		return wp_kses_post( $str );
 	}
 }

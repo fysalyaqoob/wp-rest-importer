@@ -17,9 +17,6 @@ class WPRestI_Importer_Media {
 	public array $attachment_url_to_id = [];
 
 	public function __construct() {
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
 	}
 
 	public function set_source_domain( string $domain ): void {
@@ -288,6 +285,10 @@ class WPRestI_Importer_Media {
 			add_filter( 'upload_dir', $filter );
 		}
 
+		if ( ! function_exists( 'download_url' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+
 		$tmp = download_url( $url );
 
 		if ( is_wp_error( $tmp ) ) {
@@ -308,6 +309,13 @@ class WPRestI_Importer_Media {
 			$date                       = $ym[0] . '-' . $ym[1] . '-01 00:00:00';
 			$post_data['post_date']     = $date;
 			$post_data['post_date_gmt'] = get_gmt_from_date( $date );
+		}
+
+		if ( ! function_exists( 'media_handle_sideload' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/media.php';
+		}
+		if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/image.php';
 		}
 
 		$attachment_id = media_handle_sideload( $file_array, $post_id, null, $post_data );

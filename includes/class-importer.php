@@ -100,7 +100,10 @@ class WPRestI_Importer {
 			$source_content = $raw_content;
 		}
 
-		$post_content = $this->prepare_content_for_save( $source_content, $content_type, 0 );
+		$post_content = $this->sanitize_imported_html(
+			$this->prepare_content_for_save( $source_content, $content_type, 0 )
+		);
+		$raw_excerpt  = $this->sanitize_imported_html( $raw_excerpt );
 
 		$post_data = [
 			'post_title'     => $title,
@@ -140,12 +143,15 @@ class WPRestI_Importer {
 		}
 
 		if ( $this->source_domain || 'gutenberg-raw' === $content_type ) {
-			$final_content = $this->prepare_content_for_save( $source_content, $content_type, $post_id );
+			$final_content = $this->sanitize_imported_html(
+				$this->prepare_content_for_save( $source_content, $content_type, $post_id )
+			);
 
 			$raw_excerpt_final = $raw_excerpt;
 			if ( $raw_excerpt !== '' ) {
 				$raw_excerpt_final = $this->media->rewrite_and_sideload( $item['excerpt']['rendered'] ?? '', $post_id );
 				$raw_excerpt_final = $this->links->rewrite( $raw_excerpt_final );
+				$raw_excerpt_final = $this->sanitize_imported_html( $raw_excerpt_final );
 			}
 
 			$update_result = wp_update_post(
@@ -345,10 +351,23 @@ class WPRestI_Importer {
 		}
 
 		if ( 'classic' === $content_type ) {
-			return '<!-- wp:html -->' . "\n" . $content . "\n" . '<!-- /wp:html -->';
+			return $this->sanitize_imported_html( $content );
 		}
 
-		return $content;
+		return $this->sanitize_imported_html( $content );
+	}
+
+	/**
+	 * Strip executable scripts/styles/embeds and sanitize HTML with wp_kses_post()
+	 * while preserving Gutenberg block comments, even for users with unfiltered_html.
+	 */
+	private function sanitize_imported_html( string $html ): string {
+		if ( '' === $html ) {
+			return '';
+		}
+		$html = preg_replace( '#<(script|style|iframe|object|embed)\b[^>]*>[\s\S]*?</\1>#i', '', $html ) ?? $html;
+		$html = preg_replace( '#<(script|style|iframe|object|embed|link)\b[^>]*\/?>#i', '', $html ) ?? $html;
+		return wp_kses_post( $html );
 	}
 
 	private function is_gutenberg_content( string $content ): bool {
@@ -411,6 +430,10 @@ class WPRestI_Importer {
 	private function element_to_block( DOMDocument $dom, DOMElement $node ): string {
 		$tag     = strtolower( $node->nodeName );
 		$classes = $node->getAttribute( 'class' );
+
+		if ( in_array( $tag, [ 'script', 'style', 'iframe', 'object', 'embed', 'link' ], true ) ) {
+			return '';
+		}
 
 		if ( in_array( $tag, [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ], true ) ) {
 			$level = (int) substr( $tag, 1 );

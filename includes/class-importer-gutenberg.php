@@ -21,14 +21,16 @@ class WPRestI_Importer_Gutenberg {
 		int $post_id
 	): string {
 		if ( ! $this->is_block_content( $content ) ) {
-			return $content;
+			return wp_kses_post( $content );
 		}
 
-		$this->ensure_block_functions();
+		if ( ! function_exists( 'parse_blocks' ) || ! function_exists( 'serialize_blocks' ) ) {
+			return wp_kses_post( $content );
+		}
 
 		$blocks = parse_blocks( $content );
 		if ( empty( $blocks ) ) {
-			return $content;
+			return wp_kses_post( $content );
 		}
 
 		$blocks = $this->remap_blocks( $blocks, $media, $links, $post_id );
@@ -38,12 +40,6 @@ class WPRestI_Importer_Gutenberg {
 
 	public function is_block_content( string $content ): bool {
 		return strpos( $content, '<!-- wp:' ) !== false;
-	}
-
-	private function ensure_block_functions(): void {
-		if ( ! function_exists( 'parse_blocks' ) ) {
-			require_once ABSPATH . WPINC . '/blocks.php';
-		}
 	}
 
 	/**
@@ -233,7 +229,9 @@ class WPRestI_Importer_Gutenberg {
 		int $post_id
 	): string {
 		$html = $media->rewrite_and_sideload( $html, $post_id );
-		return $links->rewrite( $html );
+		$html = $links->rewrite( $html );
+		$html = preg_replace( '#<(script|style|iframe|object|embed)\b[^>]*>[\s\S]*?</\1>#i', '', $html ) ?? $html;
+		return wp_kses_post( $html );
 	}
 
 	/**
