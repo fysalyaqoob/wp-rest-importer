@@ -9,6 +9,5 @@ Thumbs.db
 .env.*
 /node_modules
 /vendor
-/.wordpress-org
 /upgrade
 /wp-rest-importer.zip

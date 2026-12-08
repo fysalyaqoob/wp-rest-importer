@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d111a"/>
+      <stop offset="100%" stop-color="#090a0f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="28%" r="65%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.24"/>
+      <stop offset="60%" stop-color="#0ea5e9" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" gradientUnits="userSpaceOnUse" x1="96" y1="74" x2="160" y2="176">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#bg)"/>
+  <rect width="256" height="256" rx="44" fill="url(#glow)"/>
+  <rect x="4" y="4" width="248" height="248" rx="40" fill="none" stroke="#1e293b" stroke-width="4"/>
+
+  <!-- Subtle corner dots -->
+  <circle cx="36" cy="36" r="4" fill="#334155"/>
+  <circle cx="220" cy="36" r="4" fill="#334155"/>
+  <circle cx="36" cy="220" r="4" fill="#334155"/>
+  <circle cx="220" cy="220" r="4" fill="#334155"/>
+
+  <!-- Left JSON brace { -->
+  <path d="M84 68 C68 68, 62 76, 62 92 L62 110 C62 120, 56 126, 46 128 C56 130, 62 136, 62 146 L62 164 C62 180, 68 188, 84 188"
+        fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right JSON brace } -->
+  <path d="M172 68 C188 68, 194 76, 194 92 L194 110 C194 120, 200 126, 210 128 C200 130, 194 136, 194 146 L194 164 C194 180, 188 188, 172 188"
+        fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Center REST Pull downward arrow -->
+  <path d="M128 76 L128 164" fill="none" stroke="url(#accent)" stroke-width="16" stroke-linecap="round"/>
+  <path d="M98 138 L128 170 L158 138" fill="none" stroke="url(#accent)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M96 196 L160 196" fill="none" stroke="#34d399" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+</svg>
