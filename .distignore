@@ -1,0 +1,17 @@
+# Exclude non-plugin files from WordPress.org SVN deploys
+.git
+.github
+.gitignore
+.distignore
+.wordpress-org
+.DS_Store
+Thumbs.db
+.env
+*.log
+*.zip
+node_modules
+vendor
+CHANGELOG.md
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+README.md

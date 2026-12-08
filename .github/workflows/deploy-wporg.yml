@@ -1,0 +1,50 @@
+name: Deploy to WordPress.org
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version tag to deploy (for example, 1.0.0 — must match Stable tag in readme.txt)'
+        required: true
+        default: '1.0.0'
+
+jobs:
+  deploy:
+    name: Deploy to WordPress.org SVN
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify version matches readme.txt and plugin header
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          echo "DEPLOY_VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+          STABLE_TAG=$(grep -i '^Stable tag:' readme.txt | head -n1 | sed 's/^[Ss]table [Tt]ag:[[:space:]]*//' | tr -d '\r')
+          HEADER_VER=$(grep -i '^\s*\*\s*Version:' wp-rest-importer.php | head -n1 | sed 's/.*Version:[[:space:]]*//' | tr -d '\r')
+
+          echo "Deploying version: ${VERSION}"
+          echo "readme.txt Stable tag: ${STABLE_TAG}"
+          echo "wp-rest-importer.php Version: ${HEADER_VER}"
+
+          if [ "${STABLE_TAG}" != "${VERSION}" ] || [ "${HEADER_VER}" != "${VERSION}" ]; then
+            echo "::error::Version mismatch! Ensure tag (${VERSION}), readme.txt Stable tag (${STABLE_TAG}), and wp-rest-importer.php Version (${HEADER_VER}) all match."
+            exit 1
+          fi
+
+      - name: WordPress Plugin Deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SLUG: restpull-rest-api-content-importer
+          VERSION: ${{ env.DEPLOY_VERSION }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          ASSETS_DIR: .wordpress-org
