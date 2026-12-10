@@ -2,7 +2,7 @@
 Contributors: fysalyaqoob
 Tags: rest api, importer, migration, gutenberg, content
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv2 or later
@@ -52,6 +52,12 @@ Yes. Uninstalling the plugin via the WordPress Plugins screen runs `uninstall.ph
 = Can I import custom post types? =
 
 Yes. Enter the custom post type's REST base (for example, `portfolio`) under Filters, and optionally map it to a local post type under "Save on this site as".
+
+== Screenshots ==
+
+1. Import tab — Connect to any source WordPress site, choose full-site or slug-based imports, configure filters, and monitor live progress.
+2. Authors tab — Scan imported posts, pages, and custom post types to match original authors to local WordPress users.
+3. Settings tab — Configure batch size, REST page size, rate limiting, SSL verification, and the private/ACF/SEO meta allowlist.
 
 == Changelog ==
 
