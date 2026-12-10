@@ -4,7 +4,7 @@ Tags: rest api, importer, migration, gutenberg, content
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,6 +60,9 @@ Yes. Enter the custom post type's REST base (for example, `portfolio`) under Fil
 3. Settings tab — Configure batch size, REST page size, rate limiting, SSL verification, and the private/ACF/SEO meta allowlist.
 
 == Changelog ==
+
+= 1.0.1 =
+* Added WordPress.org directory screenshots and updated Tested up to WordPress 7.2.
 
 = 1.0.0 =
 * Initial public WordPress.org release of RestPull – REST API Content Importer.
